@@ -1,14 +1,14 @@
 # Relatório de importação
 
-Gerado por `npm run importar` em 2026-11-21T02:21:54.677Z.
+Gerado por `npm run importar` em 2026-11-27T18:54:16.809Z.
 
 | Tabela | Inseridos | Já existentes (iguais) | Corrigidos pela curadoria | Divergentes (não sobrescritos) |
 |---|---:|---:|---:|---:|
-| legislacao | 2 | 2 | 0 | 0 |
-| ensaio | 25 | 310 | 0 | 0 |
-| classe | 4 | 2 | 0 | 0 |
-| limite | 65 | 719 | 13 | 0 |
-| etl.pendencia | 2 | 154 | — | — |
+| legislacao | 4 | 0 | 0 | 0 |
+| ensaio | 335 | 0 | 0 | 0 |
+| classe | 6 | 0 | 0 | 0 |
+| limite | 797 | 0 | 0 | 0 |
+| etl.pendencia | 156 | 0 | — | — |
 
 ## Registros por tabela após a importação
 
@@ -17,12 +17,12 @@ Gerado por `npm run importar` em 2026-11-21T02:21:54.677Z.
 | legislacao | 4 |
 | classe | 6 |
 | ensaio | 335 |
-| limite | 804 |
+| limite | 797 |
 | cliente | 0 |
 | proposta_comercial | 0 |
-| amostra | 182 |
-| resultado | 479 |
-| alerta | 69 |
+| amostra | 0 |
+| resultado | 0 |
+| alerta | 0 |
 | parecer_tecnico | 0 |
 | etl.pendencia | 156 |
 

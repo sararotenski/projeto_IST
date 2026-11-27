@@ -1,6 +1,6 @@
 # Relatório de qualidade dos dados extraídos
 
-Gerado por `npm run extrair` em 2026-11-21T02:54:17.236Z.
+Gerado por `npm run extrair` em 2026-11-27T18:57:17.958Z.
 
 ## Arquivos processados
 

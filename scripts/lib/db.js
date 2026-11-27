@@ -1,6 +1,7 @@
 // Conexão com o PostgreSQL.
 // As credenciais vêm SOMENTE de variáveis de ambiente (arquivo .env local,
-// fora do controle de versão): PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD.
+// fora do controle de versão): DATABASE_URL (banco na nuvem) ou
+// PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD (banco local).
 // O driver `pg` lê essas variáveis automaticamente.
 
 import pg from 'pg';
@@ -10,6 +11,15 @@ import pg from 'pg';
 pg.types.setTypeParser(1082, (v) => v);
 
 export function configuracaoBanco() {
+  // Banco na nuvem (ex.: Neon): uma única URL de conexão, sempre com SSL.
+  if (process.env.DATABASE_URL) {
+    return {
+      connectionString: process.env.DATABASE_URL,
+      ssl: { rejectUnauthorized: true },
+      application_name: 'ist-ensaios',
+      connectionTimeoutMillis: 15000, // o plano gratuito "acorda" o banco na primeira consulta
+    };
+  }
   const faltando = ['PGDATABASE', 'PGUSER'].filter((v) => !process.env[v]);
   if (faltando.length) {
     throw new Error(

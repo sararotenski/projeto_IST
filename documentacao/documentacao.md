@@ -54,6 +54,15 @@ Testes: `npm test` roda os unitários, sem banco. `npm run test:db` testa as reg
 
 Segurança: o servidor escuta só em `127.0.0.1` e não tem login. As rotas de escrita exigem o cabeçalho `X-IST-Dashboard`, que protege contra requisições forjadas de outros sites. Para usar em rede, é preciso adicionar autenticação e HTTPS.
 
+### 2.1 Versão publicada (demonstração)
+
+O site pode ser publicado no Render (servidor, plano gratuito) com o banco no Neon (PostgreSQL, plano gratuito). A configuração está em `render.yaml`.
+
+- **Banco:** com a URL do Neon num arquivo `.env.neon` (fora do Git), `set -a; . ./.env.neon; set +a; npm run preparar-banco` cria a estrutura, importa os limites e aplica a curadoria. O banco publicado **não recebe nenhum dado do laboratório**: só legislações e limites, que são públicos.
+- **Servidor:** variáveis `MODO_DEMO=1`, `HOST=0.0.0.0` e `DATABASE_URL` (informada no painel do Render).
+- **Modo demonstração (`server/demo.js`):** aviso no topo para enviar só arquivos fictícios; downloads dos 3 arquivos de exemplo (`/api/exemplos`); envios de até 2 MB e no máximo 20 por IP a cada 10 minutos; lotes enviados são desfeitos e apagados depois de 24 horas.
+- **Limitações:** não há login, então qualquer visitante vê e pode desfazer o que outros enviaram (aceitável só porque os dados são fictícios). No plano gratuito o servidor dorme depois de 15 minutos sem acesso e leva cerca de 1 minuto para voltar.
+
 ## 3. Lançamento de resultados
 
 Colunas do CSV (separador `;`, vírgula decimal e datas no formato DD/MM/AAAA):

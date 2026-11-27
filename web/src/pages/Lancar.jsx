@@ -43,6 +43,22 @@ async function lerTexto(arquivo) {
   }
 }
 
+/** Arquivos fictícios para testar o site. */
+function ArquivosExemplo() {
+  const { dados } = useApi('exemplos');
+  if (!dados?.length) return null;
+  return (
+    <div className="nota" style={{ marginTop: '0.5rem' }}>
+      <strong>Arquivos fictícios para testar:</strong>
+      <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.2rem' }}>
+        {dados.map((e) => (
+          <li key={e.nome}><a href={`/api/exemplos/${encodeURIComponent(e.nome)}`}>{e.nome}</a>: {e.descricao}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function ImportarCsv({ aoConcluir }) {
   const [arquivos, setArquivos] = useState([]);
   const [enviando, setEnviando] = useState(false);
@@ -82,8 +98,9 @@ function ImportarCsv({ aoConcluir }) {
           <button className="botao" type="submit" disabled={!arquivos.length || enviando}>{enviando ? 'Importando…' : 'Importar e comparar'}</button>
         </div>
         <p className="nota" style={{ marginTop: '1rem' }}>
-          Também aceita o modelo do site (um arquivo): <a href="/api/modelo-csv">baixar modelo</a> · <a href="/api/exemplo-csv">demonstração fictícia</a>.
+          Também aceita o modelo do site (um arquivo): <a href="/api/modelo-csv">baixar modelo</a>.
         </p>
+        <ArquivosExemplo />
       </form>
     </Cartao>
   );

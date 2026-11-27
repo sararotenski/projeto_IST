@@ -1,0 +1,19 @@
+# Publicação no Render (plano gratuito). O banco fica no Neon.
+# A URL do banco (DATABASE_URL) é informada no painel do Render, nunca aqui.
+services:
+  - type: web
+    name: ensaios-ambientais-ist
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run servir
+    healthCheckPath: /api/saude
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: HOST
+        value: 0.0.0.0
+      - key: MODO_DEMO
+        value: "1"
+      - key: DATABASE_URL
+        sync: false

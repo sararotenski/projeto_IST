@@ -21,7 +21,9 @@
     "build": "vite build",
     "start": "npm run build && node --env-file-if-exists=.env server/index.js",
     "test": "node --test \"tests/*.test.js\"",
-    "test:db": "node --env-file-if-exists=.env --test --test-concurrency=1 \"tests/db/*.test.js\""
+    "test:db": "node --env-file-if-exists=.env --test --test-concurrency=1 \"tests/db/*.test.js\"",
+    "servir": "node --env-file-if-exists=.env server/index.js",
+    "preparar-banco": "node scripts/migrar.js --confirmar && node scripts/importar.js && node scripts/aplicar-curadoria.js"
   },
   "dependencies": {
     "@fontsource/poppins": "5.3.0",

@@ -53,7 +53,15 @@ try {
       console.log('Reversão concluída.');
     }
   } else {
+    // Banco vazio (ex.: recém-criado na nuvem): cria antes a estrutura aprovada.
+    // Se só parte das tabelas existir, não cria nada (exige análise manual).
+    const { rows: [estado] } = await client.query(`
+      SELECT count(*) FILTER (WHERE to_regclass('public.' || t) IS NOT NULL)::int AS existentes
+      FROM unnest(ARRAY['amostra','ensaio','resultado','legislacao','limite','classe','alerta',
+                        'parecer_tecnico','cliente','proposta_comercial','e__assoc__1_possui']) t`);
+    const bancoVazio = estado.existentes === 0;
     const passos = [];
+    if (bancoVazio) passos.push('000_script_original.sql');
     if (!aplicada001) passos.push('001_ajustes_modelo.sql');
     passos.push('002_resultados_curadoria.sql'); // idempotente (IF NOT EXISTS)
     passos.push('003_resultados_laboratorio.sql'); // idempotente
@@ -63,6 +71,14 @@ try {
       console.log(`Simulação: seriam executados ${passos.join(', ')}.`);
       console.log('Para executar: npm run migrar -- --confirmar');
     } else {
+      if (bancoVazio) {
+        // O script original não tem BEGIN/COMMIT: roda dentro de uma transação.
+        await client.query('BEGIN');
+        await client.query(await sqlDe('000_script_original.sql'));
+        await client.query('COMMIT');
+        console.log('Aplicado: sql/000_script_original.sql (estrutura base criada no banco vazio)');
+        passos.shift();
+      }
       const problemas = aplicada001 ? [] : await preCondicoes(client);
       if (problemas.length) {
         console.error('Migração não aplicada. Corrija antes:');

@@ -1,5 +1,7 @@
 // API do dashboard. Uso: npm run api (porta 3001 por padrão).
-// Escuta apenas em 127.0.0.1 e NÃO tem autenticação: uso local.
+// Localmente escuta só em 127.0.0.1 e NÃO tem autenticação.
+// Publicado (HOST=0.0.0.0, PORT do serviço) deve rodar com MODO_DEMO=1:
+// só dados fictícios, envios limitados e apagados depois de 24 h (server/demo.js).
 // Rotas de escrita (lançar e desfazer resultados) exigem o cabeçalho
 // X-IST-Dashboard, que um site externo não consegue enviar sem CORS
 // (proteção contra CSRF). Para uso em rede: adicionar autenticação e HTTPS.
@@ -12,14 +14,19 @@ import { criarPool, descreverErroBanco } from '../scripts/lib/db.js';
 import * as consultas from './consultas.js';
 import { COLUNAS_CSV, desfazerLote, lerCsvResultados, registrarResultados } from './registro.js';
 import { detectarTipo, importarExportacoes, lerArquivo } from './laboratorio.js';
+import { EXEMPLOS, HORAS_RETENCAO, limitarEnvios, limparLotesAntigos, modoDemo } from './demo.js';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const porta = Number(process.env.API_PORT || 3001);
+const porta = Number(process.env.PORT || process.env.API_PORT || 3001);
+const host = process.env.HOST || '127.0.0.1';
 
 export function criarApp(db) {
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '25mb' }));
+  const demo = modoDemo();
+  if (demo) app.set('trust proxy', 1); // atrás do proxy do serviço de hospedagem: IP real do visitante
+  app.use(express.json({ limit: demo ? '2mb' : '25mb' }));
+  const limiteEnvios = demo ? limitarEnvios() : (req, res, next) => next();
 
   const responder = (res, erro, rota) => {
     if (erro.status) return res.status(erro.status).json({ erro: erro.message });
@@ -35,7 +42,7 @@ export function criarApp(db) {
       responder(res, erro, req.path);
     }
   };
-  const escrita = (fn) => async (req, res) => {
+  const escrita = (fn) => [limiteEnvios, async (req, res) => {
     if (req.get('X-IST-Dashboard') !== '1') return res.status(403).json({ erro: 'Requisição recusada (cabeçalho do dashboard ausente).' });
     try {
       const r = await fn(req);
@@ -43,9 +50,19 @@ export function criarApp(db) {
     } catch (erro) {
       responder(res, erro, req.path);
     }
-  };
+  }];
 
-  app.get('/api/saude', leitura(consultas.saude));
+  app.get('/api/saude', leitura(async (banco, q) => ({
+    ...(await consultas.saude(banco, q)),
+    modo_demo: demo,
+    horas_retencao: demo ? HORAS_RETENCAO : null,
+  })));
+  app.get('/api/exemplos', (req, res) => res.json(Object.entries(EXEMPLOS).map(([nome, e]) => ({ nome, descricao: e.descricao }))));
+  app.get('/api/exemplos/:nome', (req, res) => {
+    const e = EXEMPLOS[req.params.nome]; // só nomes da lista: sem acesso a outros arquivos
+    if (!e) return res.status(404).json({ erro: 'Arquivo não encontrado' });
+    return res.download(e.caminho, req.params.nome);
+  });
   app.get('/api/painel', leitura(consultas.painel));
   app.get('/api/opcoes', leitura(consultas.opcoes));
   app.get('/api/resultados', leitura(consultas.resultados));
@@ -122,7 +139,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   pool.on('error', (e) => console.error(`[db] ${descreverErroBanco(e)}`));
-  criarApp(pool).listen(porta, '127.0.0.1', () => {
-    console.log(`API em http://127.0.0.1:${porta}/api (somente local, sem autenticação)`);
+  criarApp(pool).listen(porta, host, () => {
+    console.log(`Servidor em http://${host}:${porta} ${modoDemo() ? '(MODO DEMONSTRAÇÃO)' : '(somente local, sem autenticação)'}`);
   });
+  if (modoDemo()) {
+    const limpar = () => limparLotesAntigos(pool)
+      .then((n) => n && console.log(`[demo] ${n} lote(s) antigo(s) apagado(s)`))
+      .catch((e) => console.error(`[demo] limpeza: ${descreverErroBanco(e)}`));
+    limpar();
+    setInterval(limpar, 60 * 60 * 1000).unref();
+  }
 }
