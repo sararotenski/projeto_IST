@@ -61,12 +61,6 @@ export default function App() {
       </nav>
       <main id="conteudo" tabIndex={-1}>
         {saude.erro && <Aviso tipo="erro">{saude.erro}</Aviso>}
-        {saude.dados?.modo_demo && (
-          <Aviso tipo="atencao">
-            <strong>Versão de demonstração.</strong> Envie apenas os arquivos fictícios de exemplo (aba <a href="#lancar">Lançar resultados</a>),
-            nunca dados reais. O que for enviado fica visível para qualquer visitante e é apagado depois de {saude.dados.horas_retencao} horas.
-          </Aviso>
-        )}
         {saude.dados && (!saude.dados.views_ok || !saude.dados.migracao_ok) && (
           <Aviso tipo="erro">Estrutura do banco incompleta. Rode: npm run migrar -- --confirmar</Aviso>
         )}
