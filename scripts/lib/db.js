@@ -13,8 +13,12 @@ pg.types.setTypeParser(1082, (v) => v);
 export function configuracaoBanco() {
   // Banco na nuvem (ex.: Neon): uma única URL de conexão, sempre com SSL.
   if (process.env.DATABASE_URL) {
+    // O SSL é configurado abaixo (certificado verificado); o "sslmode" da URL
+    // é retirado para não haver duas configurações conflitantes.
+    const url = new URL(process.env.DATABASE_URL);
+    url.searchParams.delete('sslmode');
     return {
-      connectionString: process.env.DATABASE_URL,
+      connectionString: url.toString(),
       ssl: { rejectUnauthorized: true },
       application_name: 'ist-ensaios',
       connectionTimeoutMillis: 15000, // o plano gratuito "acorda" o banco na primeira consulta

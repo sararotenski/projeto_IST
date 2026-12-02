@@ -24,7 +24,7 @@ test('DATABASE_URL tem prioridade e exige SSL', () => {
   const antes = process.env.DATABASE_URL;
   process.env.DATABASE_URL = 'postgresql://u:p@exemplo.neon.tech/db?sslmode=require';
   const c = configuracaoBanco();
-  assert.equal(c.connectionString, process.env.DATABASE_URL);
+  assert.ok(!c.connectionString.includes("sslmode")); // SSL vem do objeto abaixo
   assert.equal(c.ssl.rejectUnauthorized, true);
   if (antes === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = antes;
 });
