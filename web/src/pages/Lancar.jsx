@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { enviar, useApi, numero, dataBR, faixaLimite, nomeCurto, valorResultado } from '../api.js';
 import { Aviso, CampoTexto, Cartao, COR_CATEGORIA, Estado, Etiqueta, Secao, Seletor, Tabela } from '../components/ui.jsx';
+import GanhoTempo from '../components/GanhoTempo.jsx';
 
 const amostraVazia = { codigo_amostra: '', ponto_coleta: '', cliente: '', legislacao: '', origem_amostra: '', data_coleta: '' };
 const itemVazio = () => ({ chave: Math.random().toString(36).slice(2), codigo_ensaio: '', valor: '', unidade: '', data_resultado: '' });
@@ -277,6 +278,11 @@ function RetornoLaboratorio({ r }) {
           {fora ? `${fora} fora do limite` : 'Nenhum fora do limite'}{c.Inconclusivo ? ` e ${c.Inconclusivo} inconclusivo(s)` : ''}.{' '}
           Veja o <a href="#painel">Painel</a> e os <a href="#resultados">Resultados</a>.
         </Aviso>
+      )}
+      {!r.aviso && r.ganhoTempo?.resultados > 0 && (
+        <div className="grade">
+          <GanhoTempo g={r.ganhoTempo} titulo="Tempo desta importação" contexto="nesta importação" />
+        </div>
       )}
       <div className="grade">
         <Cartao titulo="O que foi lido">

@@ -214,3 +214,17 @@ td.numerica, th.numerica { text-align: right; }
 .recharts-text { fill: var(--texto-3); }
 .recharts-default-tooltip { background: var(--superficie-2) !important; border: 1px solid var(--borda) !important; border-radius: 8px; }
 .recharts-legend-item-text { color: var(--texto-2) !important; }
+
+/* Ganho de tempo */
+.ganho-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: 1.1rem; }
+.ganho-topo .nota { max-width: 46ch; margin: 0; }
+.ganho-numero { display: block; font-size: 2.4rem; font-weight: 600; line-height: 1.1; }
+.ganho-rotulo { color: var(--texto-2); font-size: 0.95rem; }
+.ganho-barras { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.7rem; }
+.ganho-barras li { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 5.5rem; align-items: center; gap: 0.9rem; }
+.ganho-legenda { font-size: 0.9rem; color: var(--texto-2); }
+.ganho-legenda small { display: block; font-size: 0.75rem; color: var(--texto-3); }
+.ganho-trilho { height: 14px; border-radius: 999px; background: var(--superficie-2); overflow: hidden; }
+.ganho-trilho span { display: block; height: 100%; border-radius: 999px; }
+.ganho-valor { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .ganho-barras li { grid-template-columns: 1fr 4.5rem; } .ganho-trilho { grid-column: 1 / -1; grid-row: 2; } }

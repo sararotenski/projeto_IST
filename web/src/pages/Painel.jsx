@@ -1,5 +1,6 @@
 import { useApi, numero, dataBR, faixaLimite, nomeCurto, valorResultado } from '../api.js';
 import { Cartao, COR, COR_CATEGORIA, Estado, Kpi, Secao, SemDados, Tabela } from '../components/ui.jsx';
+import GanhoTempo from '../components/GanhoTempo.jsx';
 
 const ICONE = {
   acima: { s: '▲', cor: COR.acima },
@@ -65,6 +66,10 @@ function Conteudo({ dados }) {
       </Cartao>
 
       <div className="grade">
+        <GanhoTempoPainel />
+      </div>
+
+      <div className="grade">
         <Cartao titulo="Por portaria">
           <Tabela legenda="Classificação em cada portaria" chaveLinha={(p) => p.legislacao} linhas={dados.porPortaria}
             colunas={[
@@ -115,6 +120,11 @@ function Conteudo({ dados }) {
       </Cartao>
     </>
   );
+}
+
+function GanhoTempoPainel() {
+  const g = useApi('ganho-tempo');
+  return g.dados ? <GanhoTempo g={g.dados} contexto="nos resultados do banco" /> : null;
 }
 
 function Detalhe({ a }) {

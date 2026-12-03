@@ -68,6 +68,8 @@ export function criarApp(db) {
   app.get('/api/resultados', leitura(consultas.resultados));
   app.get('/api/tendencias', leitura(consultas.tendencias));
   app.get('/api/evolucao', leitura(consultas.evolucao));
+  app.get('/api/histograma', leitura(consultas.histograma));
+  app.get('/api/ganho-tempo', leitura(consultas.ganhoTempo));
   app.get('/api/serie', leitura(consultas.serie));
   app.get('/api/limites', leitura(consultas.limites));
   app.get('/api/qualidade', leitura(consultas.qualidade));
@@ -111,7 +113,20 @@ export function criarApp(db) {
       if (lido.erros.length) return { erros: lido.erros };
       return registrarResultados(db, lido.linhas, { origem: 'csv', arquivo: arquivos[0].nome });
     }
-    return importarExportacoes(db, arquivos);
+    const inicio = performance.now();
+    const r = await importarExportacoes(db, arquivos);
+    if (!r || typeof r !== 'object' || !r.relatorio) return r;
+    const n = r.relatorio.importados ?? 0;
+    const m = consultas.MANUAL_SEGUNDOS;
+    return {
+      ...r,
+      ganhoTempo: {
+        segundosSistema: (performance.now() - inicio) / 1000,
+        resultados: n,
+        manualSegundosPorResultado: m,
+        manualHoras: { minimo: (n * m.minimo) / 3600, tipico: (n * m.tipico) / 3600, maximo: (n * m.maximo) / 3600 },
+      },
+    };
   }));
 
   app.post('/api/lotes/:id/desfazer', escrita(async (req) => {

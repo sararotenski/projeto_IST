@@ -125,6 +125,10 @@ Os arquivos reais ficam na pasta `docs/`, que está no `.gitignore` e nunca vai 
 ### 3.2 Aba Evolução (`GET /api/evolucao`)
 
 Conta os resultados de cada classificação por semana (segunda a domingo) ou por mês da **data de coleta** (ou do resultado, quando a coleta não foi informada). Com uma portaria escolhida, usa a classificação naquela portaria; sem, a classificação geral. Resultados sem limite aplicável não entram no total comparado. O "% fora" é (acima + abaixo) ÷ comparados. Semanas sem resultados aparecem com zero. Clicar numa barra abre a aba Resultados filtrada pelo mesmo período. O gráfico é descritivo: não é teste de tendência.
+### 3.3 Aba Histograma (`GET /api/histograma?ensaio=<id>`)
+Distribuição dos resultados de um ensaio em classes de mesma largura; o número de classes segue a regra de Sturges (1 + log₂ n). Usa o valor convertido para a unidade do limite quando houve conversão; se o ensaio tiver resultados em mais de uma unidade, usa a mais frequente e informa quantos ficaram de fora. Resultados com `<` ou `>` não têm valor exato e não entram no gráfico (são contados à parte). Cada barra é dividida pela classificação geral dos resultados. Mostra também média, mediana, desvio-padrão, coeficiente de variação, mínimo, máximo e os limites do ensaio. Sem `ensaio`, abre o ensaio com mais resultados medidos. Cálculo em `server/analise/histograma.js`.
+### 3.4 Ganho de tempo (`GET /api/ganho-tempo` e relatório de importação)
+O Painel mede, a cada abertura, quanto o banco leva para recalcular a comparação de todos os resultados com todas as legislações (consulta à `vw_resultado_conformidade`) e compara com a conferência manual estimada em 15, 30 e 60 s por resultado (`MANUAL_SEGUNDOS` em `server/consultas.js`). A importação das exportações do laboratório devolve o mesmo cálculo em `ganhoTempo`, com o tempo medido daquela importação. O tempo manual é uma estimativa da equipe, não uma medição com técnicos do laboratório.
 
 ## 4. Comparação com o limite (`vw_resultado_portaria` e `vw_resultado_conformidade`)
 

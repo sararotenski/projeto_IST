@@ -3,6 +3,7 @@
 
 import { carregarSeries } from './analise/series.js';
 import { PARAMETROS } from './analise/tendencia.js';
+import { histogramaDoEnsaio } from './analise/histograma.js';
 
 export const CATEGORIAS = [
   'Dentro dos limites',
@@ -252,6 +253,63 @@ export async function serie(db, p) {
 }
 
 /** Limites agrupados por parâmetro: códigos com o mesmo nome e os mesmos valores viram uma linha. */
+// Estimativa da conferência manual, em segundos por resultado (localizar o parâmetro na
+// norma, conferir unidade e tipo de amostra, comparar). Estimativa da equipe, não medida.
+export const MANUAL_SEGUNDOS = { minimo: 15, tipico: 30, maximo: 60 };
+
+/**
+ * Ganho de tempo: mede agora quanto o banco leva para comparar todos os resultados com
+ * todas as legislações (a view de conformidade é recalculada a cada consulta) e compara
+ * com a estimativa manual.
+ */
+export async function ganhoTempo(db) {
+  const inicio = performance.now();
+  const { rows } = await db.query(`
+    SELECT count(*)::int AS resultados,
+           count(*) FILTER (WHERE categoria <> 'Sem limite aplicável identificado')::int AS com_limite
+    FROM vw_resultado_conformidade`);
+  const segundosSistema = (performance.now() - inicio) / 1000;
+  const n = rows[0].resultados;
+  const horas = (s) => (n * s) / 3600;
+  return {
+    resultados: n,
+    comLimite: rows[0].com_limite,
+    segundosSistema,
+    manualSegundosPorResultado: MANUAL_SEGUNDOS,
+    manualHoras: { minimo: horas(MANUAL_SEGUNDOS.minimo), tipico: horas(MANUAL_SEGUNDOS.tipico), maximo: horas(MANUAL_SEGUNDOS.maximo) },
+  };
+}
+
+/** Ensaios com resultados (para escolher o histograma) e o histograma do ensaio escolhido. */
+export async function histograma(db, p) {
+  const ensaios = (await db.query(`
+    SELECT id_ensaio AS id, codigo_ensaio AS codigo, ensaio AS nome,
+           count(*)::int AS resultados,
+           count(*) FILTER (WHERE qualificador IS NULL OR qualificador NOT IN ('<', '>'))::int AS medidos
+    FROM vw_resultado_conformidade
+    GROUP BY id_ensaio, codigo_ensaio, ensaio
+    ORDER BY medidos DESC, ensaio`)).rows;
+  const escolhido = inteiro(p.ensaio) ?? ensaios.find((e) => e.medidos > 0)?.id ?? null;
+  if (escolhido === null) return { ensaios, ensaio: null };
+  const { rows } = await db.query(
+    `SELECT valor, valor_comparado, qualificador, unidade_resultado, unidade_limite, categoria
+     FROM vw_resultado_conformidade WHERE id_ensaio = $1`,
+    [escolhido],
+  );
+  const limitesEnsaio = (await db.query(
+    `SELECT DISTINCT legislacao, origem_amostra, valor_minimo, valor_maximo, unidade_medida
+     FROM vw_limite_detalhado WHERE ativo AND id_ensaio = $1
+     ORDER BY legislacao, origem_amostra`,
+    [escolhido],
+  )).rows;
+  return {
+    ensaios,
+    ensaio: ensaios.find((e) => e.id === escolhido) ?? null,
+    limites: limitesEnsaio,
+    ...histogramaDoEnsaio(rows),
+  };
+}
+
 export async function limites(db, p) {
   const { rows } = await db.query(
     `SELECT legislacao, origem_amostra, COALESCE(classe, 'Sem classe') AS classe, ensaio AS parametro,
